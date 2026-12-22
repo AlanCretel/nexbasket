@@ -1,0 +1,659 @@
+/* The parts of the shopping pages the kit has no word for: tiles, chips, the field at the bottom and its panel.
+   Colors from the theme's tokens, so light and dark follow the rest of the app. */
+/* In the layer "components": the utilities (md:hidden, md:px-6 ...) on the same element win over these. */
+@layer components {
+  .nb {
+    --bg: var(--color-ink-950);
+    --sf: var(--color-ink-850);
+    --rs: var(--color-ink-800);
+    --ln: var(--color-ink-700);
+    --ed: var(--color-edge);
+    --tx: var(--color-mist-100);
+    --mu: var(--color-mist-500);
+    --ac: var(--color-accent-500);
+    --act: var(--color-accent-400);
+    --wash: var(--color-accent-wash);
+    --on: var(--color-on-accent);
+    --ok: var(--color-ok-500);
+    --bad: var(--color-bad-500);
+    color: var(--tx);
+  }
+  .nb button {
+    font-family: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nb button:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+  .nb-ib {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 0;
+    background: transparent;
+    color: var(--tx);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    flex: none;
+  }
+  .nb-ib:hover {
+    background: var(--rs);
+  }
+  .nb-chip {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 9px;
+    border: 1px solid var(--ln);
+    background: var(--bg);
+    color: var(--tx);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    flex: none;
+  }
+  .nb-chip[aria-pressed='true'] {
+    background: var(--wash);
+    border-color: var(--ac);
+    color: var(--act);
+  }
+  .nb-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 56px;
+    padding: 10px 14px;
+    border: 0;
+    background: transparent;
+    color: var(--tx);
+    text-align: left;
+    font-size: 15px;
+    box-sizing: border-box;
+  }
+  .nb-sec {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mu);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin: 0;
+  }
+  .nb-scroll {
+    overflow-y: auto;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+  }
+  .nb-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .nb-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (min-width: 560px) {
+    .nb-tiles {
+      grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+    }
+  }
+  .nb-tile {
+    position: relative;
+    height: 112px;
+    border-radius: 14px;
+    background: var(--sf);
+    border: 1px solid var(--ln);
+    color: var(--tx);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 8px 6px;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition: transform 0.08s;
+    min-width: 0;
+  }
+  .nb-tile:active {
+    transform: scale(0.96);
+  }
+  .nb-tile[data-fresh='true'] {
+    border-color: color-mix(in srgb, var(--ac) 70%, transparent);
+  }
+  .nb-tile img {
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+  .nb-clamp {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+  .nb input,
+  .nb textarea {
+    font-family: inherit;
+    color: var(--tx);
+    outline: none;
+  }
+  .nb input::placeholder,
+  .nb textarea::placeholder {
+    color: var(--mu);
+  }
+  .nb-dock:focus-within {
+    border-color: var(--ac);
+  }
+  .nb-dock {
+    height: 54px;
+    border-radius: 16px;
+    background: var(--sf);
+    border: 1px solid var(--ed);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 6px 0 14px;
+  }
+  .nb-panel {
+    background: var(--rs);
+    border: 1px solid var(--ln);
+    border-radius: 18px;
+    padding: 12px;
+    box-shadow: 0 -12px 40px rgb(0 0 0 / 0.35);
+  }
+  .nb svg.nb-i {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex: none;
+  }
+  .nb-safe-bottom {
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  }
+
+  /* Departments side by side. On a phone small ones share a row of three, each as wide as its tiles; wider, every
+     department is as wide as its tiles (at most four a row) and they flow next to each other. */
+  .nb-groups {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 8px;
+    align-items: end;
+  }
+  .nb-group {
+    grid-column: span var(--span, 3);
+    min-width: 0;
+  }
+  .nb-group .nb-tiles {
+    grid-template-columns: repeat(var(--span, 3), minmax(0, 1fr));
+  }
+  .nb-group-head {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 18px 4px 8px;
+    min-width: 0;
+  }
+  /* A long name over a single tile takes two lines; the tiles of a row stay level, as the row aligns at the bottom. */
+  .nb-group-head h2 {
+    min-width: 0;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 15px;
+  }
+  @media (min-width: 560px) {
+    .nb-groups {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 28px;
+      align-items: flex-start;
+    }
+    .nb-group {
+      max-width: 100%;
+    }
+    .nb-group .nb-tiles {
+      display: flex;
+      flex-wrap: wrap;
+      max-width: calc(4 * 124px + 3 * 8px);
+    }
+    .nb-group .nb-tile {
+      width: 124px;
+    }
+  }
+  .nb-fold {
+    margin-top: 22px;
+    min-height: 48px;
+    border: 1px solid var(--ln);
+    border-radius: 12px;
+    background: var(--sf);
+    font-size: 13px;
+    gap: 10px;
+  }
+
+  /* Adding: a column of its own on the right of a wide screen, a sheet from below on a phone. */
+  .nb-add {
+    --sf: var(--color-ink-800);
+    --rs: var(--color-ink-700);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    box-sizing: border-box;
+    background: var(--color-ink-900);
+    padding: 22px 16px 0;
+  }
+  aside.nb-add {
+    flex: none;
+    width: 368px;
+    height: 100%;
+    border-left: 1px solid var(--ln);
+  }
+  aside.nb-add [role='tablist'] {
+    flex-wrap: wrap;
+  }
+  @media (min-width: 1440px) {
+    aside.nb-add {
+      width: 420px;
+    }
+  }
+  .nb-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: var(--color-scrim);
+  }
+  .nb-sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: max(40px, 7dvh);
+    padding: 8px 12px calc(0px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--ln);
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -20px 60px rgb(0 0 0 / 0.45);
+  }
+  @media (min-width: 640px) {
+    .nb-sheet {
+      left: max(0px, calc(50% - 300px));
+      right: max(0px, calc(50% - 300px));
+    }
+  }
+  .nb-grip {
+    display: block;
+    flex: none;
+    width: 40px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--ln);
+    margin: 0 auto 12px;
+  }
+
+  /* Statistics: thin marks from one baseline, hairline grid, the numbers in the text's colours. */
+  .nb {
+    --bar: #e8763d;
+  }
+  :root[data-theme='light'] .nb {
+    --bar: #c8581d;
+  }
+  .nb-plot {
+    position: relative;
+    margin: 6px 0 0 30px;
+  }
+  .nb-grid {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px solid var(--ln);
+  }
+  .nb-grid span {
+    position: absolute;
+    right: calc(100% + 6px);
+    top: -7px;
+    font-size: 10px;
+    color: var(--mu);
+    font-variant-numeric: tabular-nums;
+  }
+  .nb-ref {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1.5px dashed var(--mu);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .nb-ref span {
+    position: absolute;
+    right: 0;
+    bottom: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--mu);
+    background: color-mix(in srgb, var(--sf) 85%, transparent);
+    padding: 0 3px;
+    border-radius: 4px;
+  }
+  .nb-cols {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: stretch;
+  }
+  .nb-slot {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    border: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    border-radius: 6px;
+    outline-offset: 2px;
+  }
+  button.nb-slot {
+    cursor: pointer;
+  }
+  .nb-slot:hover {
+    background: color-mix(in srgb, var(--tx) 5%, transparent);
+  }
+  .nb-col {
+    width: min(24px, 64%);
+    background: var(--bar);
+    border-radius: 4px 4px 0 0;
+    min-height: 0;
+  }
+  .nb-quick {
+    position: relative;
+    height: 88px;
+    min-width: 0;
+    padding: 0 6px;
+    border-radius: 14px;
+    border: 1px solid var(--ln);
+    background: var(--rs);
+    color: var(--tx);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .nb-quick:hover {
+    border-color: var(--ed);
+  }
+  .nb-quick[aria-pressed='true'] {
+    border-color: var(--ac);
+    background: var(--wash);
+  }
+  .nb-quick[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ac);
+  }
+  .nb-col-parts {
+    display: flex;
+    flex-direction: column-reverse;
+    background: transparent;
+    overflow: hidden;
+  }
+  .nb-col-parts > span {
+    flex-basis: 0;
+    min-height: 0;
+  }
+  .nb-people {
+    width: 100%;
+    min-width: 520px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 14px;
+  }
+  .nb-people th,
+  .nb-people td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--ln);
+    text-align: left;
+    font-weight: 500;
+  }
+  .nb-people thead th {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--mu);
+  }
+  .nb-people tbody th {
+    font-weight: 600;
+  }
+  .nb-people .nb-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .nb-people tfoot th,
+  .nb-people tfoot td {
+    border-bottom: 0;
+    color: var(--mu);
+  }
+  .nb-cap {
+    position: absolute;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--tx);
+    font-variant-numeric: tabular-nums;
+  }
+  .nb-tip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    display: none;
+    flex-direction: column;
+    white-space: nowrap;
+    font-size: 12px;
+    padding: 6px 9px;
+    border-radius: 9px;
+    background: var(--rs);
+    border: 1px solid var(--ln);
+    color: var(--tx);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+    pointer-events: none;
+  }
+  .nb-tip span {
+    color: var(--mu);
+  }
+  .nb-slot:hover .nb-tip,
+  .nb-slot:focus-visible .nb-tip {
+    display: flex;
+  }
+  .nb-slot:first-child .nb-tip {
+    left: 0;
+    transform: none;
+  }
+  .nb-slot:last-child .nb-tip {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+  .nb-axis {
+    display: flex;
+    margin-left: 30px;
+    padding-top: 6px;
+    border-top: 1px solid var(--ln);
+  }
+  .nb-axis span {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    font-size: 10px;
+    color: var(--mu);
+    white-space: nowrap;
+    overflow: visible;
+  }
+  .nb-bar {
+    display: block;
+    height: 10px;
+    min-width: 3px;
+    background: var(--bar);
+    border-radius: 0 4px 4px 0;
+  }
+  .nb-table {
+    border-collapse: collapse;
+    width: 100%;
+    max-width: 360px;
+  }
+  .nb-table th,
+  .nb-table td {
+    padding: 3px 6px;
+    border-bottom: 1px solid var(--ln);
+    text-align: left;
+    font-weight: 500;
+  }
+  .nb-table td {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .nb-review {
+    border-radius: 18px;
+    padding: 18px;
+    border: 1px solid color-mix(in srgb, var(--ac) 35%, var(--ln));
+    background:
+      radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--ac) 22%, transparent), transparent 60%),
+      radial-gradient(90% 120% at 0% 100%, color-mix(in srgb, var(--ac) 10%, transparent), transparent 70%),
+      var(--rs);
+  }
+
+  /* The list as rows: a box to tick, the thing, who put it on and since when. */
+  .nb-rows {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--ln);
+    border-radius: 14px;
+    background: var(--sf);
+    overflow: hidden;
+  }
+  .nb-lrow {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-left: 10px;
+    border-top: 1px solid var(--ln);
+  }
+  .nb-lrow {
+    position: relative;
+  }
+  /* Edit and delete stand where "since when" is, while the mouse is over the row or the focus in it; on a phone the
+     row's menu (long press) has them. */
+  .nb-row-tools {
+    display: none;
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    gap: 4px;
+  }
+  .nb-row-tool {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 9px;
+    background: var(--sf);
+    color: var(--mu);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .nb-row-tool:hover {
+    background: var(--rs);
+    color: var(--tx);
+  }
+  .nb-row-tool-bad {
+    color: var(--bad);
+    background: color-mix(in srgb, var(--bad) 12%, var(--sf));
+  }
+  .nb-row-tool-bad:hover {
+    color: var(--bad);
+    background: color-mix(in srgb, var(--bad) 20%, var(--sf));
+  }
+  @media (pointer: fine) {
+    .nb-lrow:hover .nb-row-tools,
+    .nb-lrow:focus-within .nb-row-tools {
+      display: flex;
+    }
+    .nb-lrow:hover .nb-since,
+    .nb-lrow:focus-within .nb-since {
+      visibility: hidden;
+    }
+    .nb-lrow:hover {
+      background: color-mix(in srgb, var(--tx) 4%, transparent);
+    }
+  }
+  .nb-lrow:first-child {
+    border-top: 0;
+  }
+  .nb-lrow-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px 9px 6px;
+    border: 0;
+    background: none;
+    color: var(--tx);
+    text-align: left;
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .nb-check {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    min-width: 26px !important;
+    min-height: 26px !important;
+    border-radius: 8px;
+    border: 2px solid var(--mu);
+    background: transparent;
+    color: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+  }
+  button.nb-check:hover {
+    border-color: var(--ok);
+    color: var(--ok);
+  }
+  .nb-check-done {
+    border: 0;
+    background: color-mix(in srgb, var(--ok) 18%, transparent);
+    color: var(--ok);
+  }
+  .nb-check-gone {
+    border: 0;
+    background: color-mix(in srgb, var(--bad) 15%, transparent);
+    color: var(--bad);
+  }
+}
