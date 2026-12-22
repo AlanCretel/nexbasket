@@ -64,8 +64,7 @@ services:
       TZ: Europe/Berlin
 ```
 
-There is no release yet: until there is one, build the image from this folder (`build: .` instead of `image:`). The
-[docker-compose.yml](docker-compose.yml) in this repository has the same service with every option explained.
+The [docker-compose.yml](docker-compose.yml) in this repository has the same service with every option explained.
 
 Open `http://<your-host>:8740` and create the first account: it becomes the operator and needs the setup code from the
 log (`docker logs nexbasket`), or the one set in `NEXBASKET_SETUP_TOKEN` (16 characters at least). Further accounts come
