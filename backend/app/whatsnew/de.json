@@ -1,1 +1,22 @@
-{}
+{
+  "0.2.0": {
+    "lead": "Setzt jemand viel auf eine geteilte Liste, kommt auf dem iPhone und iPad jetzt eine Mitteilung statt vieler, und die Widgets bleiben aktuell, ohne dass du die App öffnest.",
+    "sections": [
+      {
+        "title": "Eine Mitteilung für den ganzen Einkauf",
+        "where": "App für iPhone und iPad › Mitteilungen",
+        "body": "Plant jemand den Wocheneinkauf, wartet nexbasket, bis fünf Minuten lang nichts mehr dazukommt, höchstens eine halbe Stunde. Dann kommt eine Mitteilung je Liste mit allem zusammen. Sie nennt nur, was dann noch offen ist und was du noch nicht gesehen hast: Wer die Liste zwischendurch öffnet, bekommt gar keine."
+      },
+      {
+        "title": "Widgets ziehen von selbst nach",
+        "where": "App für iPhone und iPad › Widgets",
+        "body": "Ändert sich etwas auf deinen Listen, sagt der Server den Widgets Bescheid, und iOS zeichnet sie neu, auch wenn die App geschlossen ist und Mitteilungen ausgeschaltet sind. Kommen viele Änderungen hintereinander, dauert es ein paar Minuten; wie oft ein Widget neu gezeichnet wird, entscheidet iOS. Dafür braucht es die nächste Fassung der App; ältere gehen weiter wie bisher."
+      }
+    ],
+    "smallTitle": "Außerdem",
+    "small": [
+      "Auch was von einer anderen Liste herübergeschoben oder lange nach dem Kauf wieder gewollt wird, steht jetzt in der Mitteilung.",
+      "Startet der Server neu, geht keine wartende Mitteilung verloren, und keine kommt doppelt."
+    ]
+  }
+}

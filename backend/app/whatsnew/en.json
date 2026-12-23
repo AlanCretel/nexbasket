@@ -1,1 +1,22 @@
-{}
+{
+  "0.2.0": {
+    "lead": "When somebody puts a lot on a shared list, your iPhone and iPad now get one notification instead of many, and the widgets stay up to date without opening the app.",
+    "sections": [
+      {
+        "title": "One notification for the whole shopping",
+        "where": "App for iPhone and iPad › Notifications",
+        "body": "While somebody plans the week's shopping, nexbasket waits until nothing has been added for five minutes, half an hour at most. Then one notification per list tells you everything together. It names only what is still open by then and what you have not seen yet: open the list in between, and there is none at all."
+      },
+      {
+        "title": "Widgets keep up by themselves",
+        "where": "App for iPhone and iPad › Widgets",
+        "body": "When something changes on your lists, the server tells the widgets and iOS draws them anew, also while the app is closed and notifications are off. When many changes come one after the other it takes a few minutes, and iOS has the last word on how often a widget is drawn. It needs the next version of the app; older ones go on as before."
+      }
+    ],
+    "smallTitle": "Also",
+    "small": [
+      "Things moved over from another list, or wanted again long after they were bought, are now part of the notification too.",
+      "A restart of the server loses no notification that is waiting, and none comes twice."
+    ]
+  }
+}
