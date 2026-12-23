@@ -1,6 +1,6 @@
 """The iPhone and iPad app's routes under ``/api/app/1``: the lists with a paired device's key, the account's own
-things, a list kept quiet, the notification "Anna put … on …" bundled per list (``routers/geraete.py``,
-``services/geraete.py``)."""
+things, a list kept quiet, the silent nudge (``routers/geraete.py``, ``services/geraete.py``, ``services/nudge.py``). The
+notification "Anna put … on …": ``test_announce.py``."""
 
 from __future__ import annotations
 
@@ -100,53 +100,14 @@ def test_a_list_kept_quiet() -> None:
             "quiet_lists": []}
 
 
-def test_the_line_names_three_things_at_most() -> None:
+def test_the_line_names_three_things_and_counts_the_rest() -> None:
     assert geraete.line("de", "Anna", ["Milch"], "Lebensmittel") == "Anna hat Milch auf Lebensmittel gesetzt."
     assert geraete.line("de", "Anna", ["Milch", "Eier", "Brot"], "Lebensmittel") == (
         "Anna hat Milch, Eier und Brot auf Lebensmittel gesetzt.")
+    assert geraete.line("de", "Anna", ["Milch", "Eier", "Brot", "Tee"], "Lebensmittel") == (
+        "Anna hat Milch, Eier, Brot und Tee auf Lebensmittel gesetzt.")
     assert geraete.line("en", "Anna", ["Milk", "Eggs", "Bread", "Butter", "Jam"], "Groceries") == (
         "Anna put Milk, Eggs, Bread and 2 more on Groceries.")
-
-
-@pytest.fixture
-def told(monkeypatch: pytest.MonkeyPatch) -> list[tuple[int, dict[str, Any], str]]:
-    found: list[tuple[int, dict[str, Any], str]] = []
-    monkeypatch.setattr(geraete, "tell", lambda account_id, kind, body, *, collapse="": found.append(
-        (account_id, body, collapse)) or 1)
-    monkeypatch.setattr(geraete.Hooks, "bundle_seconds", 0)
-    # What an earlier test left waiting (its bundle would go out only after BUNDLE_SECONDS).
-    monkeypatch.setattr(geraete, "_waiting", {})
-    return found
-
-
-def test_the_others_on_a_shared_list_hear_what_was_added(told: list[tuple[int, dict[str, Any], str]]) -> None:
-    kim, mila, olli = make_account("kim"), make_account("mila"), make_account("olli")
-    with new_client(kim) as browser:
-        made = browser.post("/api/lists", json={"name": "Groceries"}).json()
-        for person in (mila, olli):
-            share_list(browser, made["id"], person)
-    with app_client(pair(olli)) as device:
-        device.put(f"/api/app/1/lists/{made['id']}/quiet", json={"quiet": True})
-    with new_client(kim) as browser:
-        browser.post(f"/api/lists/{made['id']}/entries", json={"label": "Milk", "item": "milk"})
-    # Kim never hears her own; Olli keeps the list quiet.
-    assert [(account_id, collapse) for account_id, _body, collapse in told] == [(mila.id, f"list-{made['id']}")]
-    body = told[0][1]
-    assert body["type"] == geraete.ADDED
-    assert body["title"] == "Groceries"
-    assert body["text"] == "Kim put Milk on Groceries."
-    assert body["list"] == made["id"]
-
-
-def test_nothing_goes_out_without_a_relay(told: list[tuple[int, dict[str, Any], str]],
-                                          monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(geraete, "relay_url", lambda: "")
-    kim, mila = make_account("kim"), make_account("mila")
-    with new_client(kim) as browser:
-        made = browser.post("/api/lists", json={"name": "Groceries"}).json()
-        share_list(browser, made["id"], mila)
-        browser.post(f"/api/lists/{made['id']}/entries", json={"label": "Milk"})
-    assert told == []
 
 
 @pytest.fixture
@@ -155,8 +116,6 @@ def nudged(monkeypatch: pytest.MonkeyPatch) -> list[tuple[int, dict[str, Any], s
     monkeypatch.setattr(geraete, "tell", lambda account_id, kind, body, *, collapse="", quiet=False: found.append(
         (account_id, body, collapse, quiet)) or 1)
     monkeypatch.setattr(geraete, "relay_url", lambda: "https://relay.example")
-    monkeypatch.setattr(geraete.Hooks, "bundle_seconds", 0)
-    monkeypatch.setattr(geraete, "_waiting", {})
     now = [1000.0]
     monkeypatch.setattr(nudge, "clock", lambda: now[0])
     nudge.forget()

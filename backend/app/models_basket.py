@@ -75,6 +75,21 @@ class Entry(Base):
     done_by: Mapped[int | None] = mapped_column(ForeignKey("accounts.id", ondelete="SET NULL"), nullable=True)
 
 
+class Announcement(Base):
+    """Something put on a shared list that the others have not been told about yet (``services/announce.py``): who
+    put it there and when. It waits here for the person to finish, so a restart loses nothing. ``entry_id`` is no
+    foreign key: an entry taken off again still says when the person was last at it."""
+
+    __tablename__ = "announcements"
+    __table_args__ = (Index("ix_announcements_list_by", "list_id", "by"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    list_id: Mapped[int] = mapped_column(ForeignKey("lists.id", ondelete="CASCADE"))
+    by: Mapped[int] = mapped_column(ForeignKey("accounts.id", ondelete="CASCADE"))
+    entry_id: Mapped[str] = mapped_column(String(36))
+    at: Mapped[datetime] = mapped_column(UtcDateTime, default=utcnow)
+
+
 class LearnedWord(Base):
     """A word the catalog did not know, given an item by somebody: it counts for every list on this server."""
 

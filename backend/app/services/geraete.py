@@ -7,10 +7,9 @@ module's form ``nex`` is the only one, no kind is "legacy". Keys begin with ``nb
 **Two switches** of the operator under Server › Connections: ``app_enabled`` ("Allow the iPhone app") and
 ``app_pairing_allowed`` ("Pair new devices"), both on from the start.
 
-**Push.** One kind of nexbasket's own, ``added``: somebody else put things on a list this account shares. The
-notification waits a little (``BUNDLE_SECONDS``) and then names everything that came meanwhile in one line ("Anna put
-milk, eggs and bread on Groceries"); a newer one of the same list replaces the older on the device (``collapse``).
-Never for one's own entries, never for a list the account keeps quiet (``quiet_lists`` in its preferences).
+**Push.** nexbasket's own kinds: ``added``, somebody else put things on a list this account shares (collected and
+told in one line once that person is done, ``services/announce.py``; never for a list the account keeps quiet,
+``quiet_lists`` in its preferences), and the silent ``changed`` (``services/nudge.py``).
 """
 
 from __future__ import annotations
@@ -18,7 +17,6 @@ from __future__ import annotations
 import hashlib
 import hmac
 import logging
-import threading
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime, timedelta
 from typing import Any, ClassVar
@@ -55,12 +53,14 @@ SETTINGS = {nexgeraete.SWITCH_APP: "app_enabled", nexgeraete.SWITCH_PAIRING: "ap
 KEEP_USED = timedelta(days=1)
 
 ADDED = "added"
-#: Somebody else put something on a list this account shares.
+#: Somebody else put something on a list this account shares (``services/announce.py``).
 ADDED_KIND = PushKind(
     id=ADDED,
     title={"de": "Neues auf geteilten Listen", "en": "New on shared lists"},
-    hint={"de": "Wenn jemand anderes etwas auf eine Liste setzt, die du mit ihm teilst.",
-          "en": "When somebody else puts something on a list you share."},
+    hint={"de": "Wenn jemand anderes etwas auf eine geteilte Liste setzt. Gesammelt in einer Mitteilung, ein paar "
+                "Minuten nach dem letzten Artikel.",
+          "en": "When somebody else puts something on a shared list. Collected into one notification, a few minutes "
+                "after the last item."},
 )
 
 CHANGED = "changed"
@@ -73,9 +73,7 @@ CHANGED_KIND = PushKind(
           "en": "Brings changes to the device and its widgets at once without showing anything."},
 )
 
-#: How long a notification waits for more of the same person on the same list.
-BUNDLE_SECONDS = 90.0
-#: How many things the line names; the rest is "and 3 more".
+#: How many things the line names; the rest is "and 12 more".
 NAMED = 3
 
 WORDS = {
@@ -92,8 +90,6 @@ class Hooks:
     offset: timedelta = timedelta(0)
     #: Who else hears of every new device before the mail (the contract tests).
     listeners: ClassVar[list[Callable[[Holder, Device], None]]] = []
-    #: The tests send a bundle at once instead of waiting.
-    bundle_seconds: float | None = None
 
 
 def send(url: str, body: dict[str, Any]) -> int:
@@ -449,9 +445,10 @@ def quiet_lists(account: Account) -> set[int]:
 
 
 def line(language: str, name: str, things: list[str], list_name: str) -> str:
-    """"Anna hat Milch, Eier und Brot auf Lebensmittel gesetzt." with at most ``NAMED`` things named."""
+    """"Anna hat Milch, Eier und Brot auf Lebensmittel gesetzt." with ``NAMED`` things named and the rest
+    counted; a single one more is named too ("and 1 more" says less and is no shorter)."""
     words = WORDS[language]
-    named = things[:NAMED]
+    named = things if len(things) == NAMED + 1 else things[:NAMED]
     rest = len(things) - len(named)
     if rest:
         named = [*named, words["more"].format(count=rest)]
@@ -475,59 +472,6 @@ def tell(account_id: int, kind: str, body: dict[str, Any], *, collapse: str = ""
     return told.sent
 
 
-_lock = threading.Lock()
-#: Things waiting to be told, per (list, who added them): their labels in order.
-_waiting: dict[tuple[int, int], list[str]] = {}
-
-
-def added(list_id: int, by: int, label: str) -> None:
-    """``by`` put ``label`` on ``list_id``: the others who share the list hear it after ``BUNDLE_SECONDS``, together
-    with whatever ``by`` adds to the same list meanwhile."""
-    if not relay_url():
-        return
-    key = (list_id, by)
-    with _lock:
-        first = key not in _waiting
-        _waiting.setdefault(key, [])
-        if label not in _waiting[key]:
-            _waiting[key].append(label)
-    if not first:
-        return
-    wait = Hooks.bundle_seconds if Hooks.bundle_seconds is not None else BUNDLE_SECONDS
-    if wait <= 0:
-        _send_bundle(key)
-        return
-    timer = threading.Timer(wait, _send_bundle, args=(key,))
-    timer.daemon = True
-    timer.start()
-
-
-def _send_bundle(key: tuple[int, int]) -> int:
-    from ..models_basket import BasketList, ListMember
-
-    with _lock:
-        things = _waiting.pop(key, [])
-    list_id, by = key
-    if not things:
-        return 0
-    with SessionLocal() as db:
-        found = db.get(BasketList, list_id)
-        author = db.get(Account, by)
-        if found is None or author is None:
-            return 0
-        people = {found.owner_id, *db.scalars(select(ListMember.account_id).where(ListMember.list_id == list_id))}
-        people.discard(by)
-        targets = []
-        for account_id in sorted(people):
-            account = db.get(Account, account_id)
-            if account is None or account_out(account) or list_id in quiet_lists(account):
-                continue
-            language = language_of(account)
-            text = line(language, author.shown_name, things, found.name)
-            targets.append((account_id, nexgeraete.push.message(ADDED, found.name, text, list=list_id)))
-    return sum(tell(account_id, ADDED, body, collapse=f"list-{list_id}") for account_id, body in targets)
-
-
 __all__ = [
     "ADDED",
     "CHANGED",
@@ -536,11 +480,11 @@ __all__ = [
     "SETTINGS",
     "GeraeteStore",
     "Hooks",
-    "added",
     "clock",
     "describe",
     "device_of",
     "disconnect_all",
+    "language_of",
     "line",
     "newer",
     "on_paired",

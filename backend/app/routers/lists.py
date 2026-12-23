@@ -25,9 +25,10 @@ from ..db import SessionLocal
 from ..deps import Account, DbSession
 from ..errors import error
 from ..models import Account as AccountRow
-from ..models import utcnow
+from ..models import new_uuid, utcnow
 from ..models_basket import (
     ROLE_VIEW,
+    Announcement,
     BasketList,
     Entry,
     Favorite,
@@ -37,7 +38,7 @@ from ..models_basket import (
     Purchase,
     Removal,
 )
-from ..services import basket_accounts, geraete, live
+from ..services import announce, basket_accounts, live
 
 basket_accounts.register()
 
@@ -360,7 +361,7 @@ def patch_list(list_id: int, body: ListPatch, request: Request, account: Account
 def delete_list(list_id: int, request: Request, account: Account, db: DbSession) -> Response:
     row, _ = _open_list(db, list_id, account.id, "owner")
     audience = _audience(db, row)
-    for table in (Entry, ListMember, ListItem, Purchase, Removal, Favorite):
+    for table in (Announcement, Entry, ListMember, ListItem, Purchase, Removal, Favorite):
         db.execute(delete(table).where(table.list_id == row.id))
     db.delete(row)
     db.commit()
@@ -486,14 +487,13 @@ def add_entry(list_id: int, body: EntryIn, request: Request, account: Account, d
         icon=body.icon, cat=body.cat, qty=body.qty, unit=body.unit, store=body.store.strip(),
         comment=body.comment.strip(), added_by=account.id, added_at=now, updated_at=now,
     )
-    if body.id:
-        entry.id = body.id
+    entry.id = body.id or new_uuid()
     db.add(entry)
     _prune(db, row.id)
+    # The others who share the list hear it on their iPhones once this person is done.
+    announce.note(db, row, account.id, entry.id)
     db.commit()
     _tell(db, row, "entry", account.id, request)
-    # The others who share the list hear it on their iPhones, bundled (module geraete).
-    geraete.added(row.id, account.id, entry.label)
     return {"entry": _entry_out(entry), "merged": False, "repeated": False}
 
 
@@ -540,11 +540,16 @@ def done_entry(entry_id: str, request: Request, account: Account, db: DbSession)
 def undone_entry(entry_id: str, request: Request, account: Account, db: DbSession) -> dict[str, Any]:
     entry, row = _entry(db, entry_id, account.id)
     if entry.done_at is not None:
-        if utcnow() - entry.done_at < UNDO_PURCHASE:
+        now = utcnow()
+        if now - entry.done_at < UNDO_PURCHASE:
             db.execute(delete(Purchase).where(Purchase.entry_id == entry.id, Purchase.at >= entry.done_at))
+        else:
+            # Bought and wanted anew: for the others it is new on the list, put there by this person now.
+            entry.added_by, entry.added_at = account.id, now
+            announce.note(db, row, account.id, entry.id)
         entry.done_at = None
         entry.done_by = None
-        entry.updated_at = utcnow()
+        entry.updated_at = now
         db.commit()
         _tell(db, row, "entry", account.id, request)
     return _entry_out(entry)
@@ -591,7 +596,10 @@ def move_entry(entry_id: str, body: EntryMove, request: Request, account: Accoun
         if count >= MAX_OPEN:
             raise error("too_many_entries", "This list is full.", 409)
         entry.list_id = target.id
+        # For the others on that list it is new, put there by whoever moved it.
+        entry.added_by, entry.added_at = account.id, now
         entry.updated_at = now
+        announce.note(db, target, account.id, entry.id)
         kept = entry
     db.commit()
     _tell(db, row, "entry", account.id, request)

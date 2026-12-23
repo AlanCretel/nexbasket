@@ -46,6 +46,7 @@ from .routers import sharing as sharing_router
 from .routers import totp as totp_router
 from .security import HashingBusy, purge_sessions
 from .services import (
+    announce,
     backups,
     cleanup,
     locales,
@@ -179,6 +180,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         tasks.append(asyncio.create_task(cleanup.run_forever(stop)))
         tasks.append(asyncio.create_task(_sweep_forever(stop)))
         tasks.append(asyncio.create_task(nudge.run_forever(stop)))
+        tasks.append(asyncio.create_task(announce.run_forever(stop)))
     logger.info("nexbasket %s started sqlite=%s", __version__, sqlite3.sqlite_version)
     with SessionLocal() as db:
         konten_setup.announce_setup(KontenStore(db))
