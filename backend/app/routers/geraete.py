@@ -28,7 +28,7 @@ from ..deps import Account, DbSession, client_ip, require_account, require_opera
 from ..errors import error
 from ..models import Account as AccountRow
 from ..models_basket import BasketList, ListMember
-from ..services import geraete, settings_service
+from ..services import geraete, settings_service, widget_push
 from ..services.oidc_store import SqlStore
 from ..vendor import nexgeraete
 from ..vendor.nexgeraete import api
@@ -43,12 +43,13 @@ from .avatars import get_avatar
 APP = "/api/app/1"
 #: What nexbasket offers the app, the same in ``hello`` and ``me``: the lists with their entries, favourites and a
 #: list's own things (``lists``), the live stream of changes (``events``), a list kept quiet on the devices
-#: (``quiet``), sharing a list with other accounts (``shares``, module teilen); ``push`` while a relay is named.
+#: (``quiet``), sharing a list with other accounts (``shares``, module teilen); while a relay is named ``push`` and
+#: ``widget_push`` (``routers/widget_push.py``).
 FEATURES = ("lists", "events", "quiet", SHARES)
 
 
 def features() -> list[str]:
-    return [*FEATURES, *(["push"] if geraete.relay_url() else [])]
+    return [*FEATURES, *(["push", widget_push.FEATURE] if geraete.relay_url() else [])]
 
 
 #: The check of a device key: the paired device and its account, or the module's refusal (``device_disconnected``,
@@ -62,6 +63,7 @@ def device_account(request: Request) -> AccountRow:
     with SessionLocal() as db:
         caller = device(request, geraete.GeraeteStore(db))
         db.commit()
+        request.state.device_id = int(caller.device.id)
         row = db.get(AccountRow, int(caller.holder.id))
         if row is None:
             raise error("account_blocked", "This account cannot be used.", 401)

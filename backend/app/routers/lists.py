@@ -205,9 +205,14 @@ def _audience(db: Session, row: BasketList) -> set[int]:
     return ids
 
 
+def _device(request: Request | None) -> int | None:
+    """The paired device a request comes from (``routers/geraete.device_account``)."""
+    return getattr(request.state, "device_id", None) if request is not None else None
+
+
 def _tell(db: Session, row: BasketList, kind: str, by: int, request: Request | None = None) -> None:
     origin = request.headers.get("x-nexbasket-client", "")[:64] if request is not None else ""
-    live.publish(_audience(db, row), row.id, kind, by, origin)
+    live.publish(_audience(db, row), row.id, kind, by, origin, _device(request))
 
 
 def _entry_out(entry: Entry) -> dict[str, Any]:
@@ -365,7 +370,8 @@ def delete_list(list_id: int, request: Request, account: Account, db: DbSession)
         db.execute(delete(table).where(table.list_id == row.id))
     db.delete(row)
     db.commit()
-    live.publish(audience, list_id, "gone", account.id, request.headers.get("x-nexbasket-client", "")[:64])
+    live.publish(audience, list_id, "gone", account.id, request.headers.get("x-nexbasket-client", "")[:64],
+                 _device(request))
     return Response(status_code=204)
 
 

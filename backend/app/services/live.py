@@ -42,15 +42,17 @@ def _put(queue: asyncio.Queue[str], text: str) -> None:
 
 
 #: Called with the accounts on every change they hear of, outside the lock (the iPhone app's nudge,
-#: ``services/nudge.py``).
-CHANGED: list[Callable[[set[int]], None]] = []
+#: ``services/nudge.py``, and the push to its widgets, ``services/widget_push.py``), with the paired device that made
+#: the change, ``None`` for a browser.
+CHANGED: list[Callable[[set[int], int | None], None]] = []
 
 
-def publish(account_ids: set[int], list_id: int, kind: str, by: int | None = None, origin: str = "") -> None:
+def publish(account_ids: set[int], list_id: int, kind: str, by: int | None = None, origin: str = "",
+            device: int | None = None) -> None:
     """Tell every window of these accounts that ``list_id`` changed. Safe from any thread."""
     for callback in CHANGED:
         try:
-            callback(set(account_ids))
+            callback(set(account_ids), device)
         except Exception:  # a listener never stops a change from being told
             logging.getLogger("nexbasket.live").exception("A listener of changes failed")
     text = json.dumps({"list": list_id, "kind": kind, "by": by, "origin": origin})

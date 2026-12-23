@@ -34,7 +34,8 @@ def heard(monkeypatch: pytest.MonkeyPatch) -> list[tuple[set[int], int, str, int
     """What the live stream is told: whom, which list, what, by whom, from which tab."""
     found: list[tuple[set[int], int, str, int | None, str]] = []
 
-    def publish(account_ids: set[int], list_id: int, kind: str, by: int | None = None, origin: str = "") -> None:
+    def publish(account_ids: set[int], list_id: int, kind: str, by: int | None = None, origin: str = "",
+                device: int | None = None) -> None:
         found.append((set(account_ids), list_id, kind, by, origin))
 
     monkeypatch.setattr(live, "publish", publish)

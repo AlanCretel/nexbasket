@@ -35,7 +35,7 @@ _last: dict[int, float] = {}
 clock: Callable[[], float] = time.monotonic
 
 
-def note(account_ids: set[int]) -> None:
+def note(account_ids: set[int], _device: int | None = None) -> None:
     """Something these accounts see changed (called by ``live.publish``)."""
     if not account_ids or not geraete.relay_url():
         return
